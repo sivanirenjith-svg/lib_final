@@ -1,0 +1,179 @@
+{% load static %}
+
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Dashboard • CHRIST University Library</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <link rel="stylesheet" href="{% static 'styles.css' %}">
+</head>
+
+<body>
+
+  {% include 'partials/_header.html' %}
+
+<main class="dashboard" style="padding-top:18px">
+  <div class="container">
+
+    <!-- GRID START -->
+    <div class="grid">
+
+      <!-- LEFT COLUMN -->
+      <div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div>
+              <div class="small-muted">LIBRARY ACCESS</div>
+              <h1 style="margin:6px 0 0;color:var(--navy)">
+                Explore a world of knowledge
+              </h1>
+            </div>
+            <img src="https://images.unsplash.com/photo-1507842217343-583bb7270b66?q=80&w=320&auto=format&fit=crop"
+              alt="" style="width:220px;height:140px;object-fit:cover;border-radius:6px"/>
+          </div>
+          <p class="small-muted" style="margin-top:12px">
+            Search, reserve and manage library resources.
+          </p>
+        </div>
+
+        <div style="margin-top:18px" class="card">
+          <div class="statsRow">
+            <div class="statBox clickable" data-type="past">
+              <h2>{{ past_issued_count }}</h2>
+              <p>Past issued</p>
+            </div>
+
+            <div class="statBox clickable" data-type="active">
+              <h2>{{ active_issues_count }}</h2>
+              <p>Active issues</p>
+            </div>
+
+            <div class="statBox clickable" data-type="pending">
+              <h2>{{ pending_returns_count }}</h2>
+              <p>Pending returns</p>
+            </div>
+
+            <div class="statBox">
+              <h2>₹ {{ pending_fine }}</h2>
+              <p>Pending fine</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+      <!-- END LEFT COLUMN -->
+
+      <!-- RIGHT COLUMN (SIDEBAR) -->
+      <aside>
+
+        <div class="card">
+          <h3 style="margin:0">Your favorites</h3>
+          <div id="favList" style="margin-top:12px"></div>
+        </div>
+
+        <div class="card" style="margin-top:18px">
+          <h3 style="margin:0">Quick actions</h3>
+
+          <div style="margin-top:12px;display:flex;flex-direction:column;gap:8px">
+            <a class="btn"
+               href="{% url 'profile' %}"
+               style="background:#fff;border:1px solid #ddd;color:var(--navy);text-align:center">
+               Edit profile
+            </a>
+
+            <a class="btn"
+               href="{% url 'search' %}"
+               style="background:#fff;border:1px solid #ddd;color:var(--navy);text-align:center">
+               Search books
+            </a>
+
+            <a class="btn"
+               href="{% url 'complaint' %}"
+               style="background:var(--accent);color:var(--text);text-align:center">
+               Register complaint
+            </a>
+
+            <a class="btn"
+               href="{% url 'room_booking' %}"
+               style="background:var(--navy);color:#fff;text-align:center">
+               Book conference room
+            </a>
+          </div>
+        </div>
+
+      </aside>
+      <!-- END RIGHT COLUMN -->
+
+    </div>
+    <!-- GRID END -->
+
+  </div>
+</main>
+
+  <!-- ISSUE POPUP -->
+<div id="issueModal" class="modalWrap">
+  <div class="modalBox">
+    <span id="modalClose" class="modalClose">&times;</span>
+    <h2 id="modalHeading"></h2>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+  <script>
+  window.DJANGO_BOOKS = {{ books_json|safe }};
+  window.FAVORITES_DATA = JSON.parse('{{ favorite_books_json|escapejs }}');
+
+  const PAST_ISSUES   = JSON.parse(`{{ past_json|escapejs }}`);
+  const ACTIVE_ISSUES = JSON.parse(`{{ active_json|escapejs }}`);
+  const RETURN_ISSUES = JSON.parse(`{{ returns_json|escapejs }}`);
+function openIssueModal(title, list) {
+  document.getElementById("modalHeading").textContent = title;
+
+  let html = "";
+  list.forEach(i => {
+    html += `
+      <div class="issueItem">
+        <img src="${i.book.cover_url}"
+          style="width:70px;height:100px;object-fit:cover;border-radius:6px"/>
+
+        <div>
+          <strong>${i.book.title}</strong><br>
+          <small>${i.book.author}</small>
+          <div>Issued: ${i.issued_at}</div>
+          <div>Due: ${i.due_at}</div>
+          <div>Returned: ${i.returned_at || "-"}</div>
+          <div>Fine: ₹${i.fine}</div>
+        </div>
+      </div>
+    `;
+  });
+
+  document.getElementById("modalContent").innerHTML = html;
+  document.getElementById("issueModal").style.display = "flex";
+}
+
+document.querySelectorAll(".statBox.clickable").forEach(box => {
+  box.addEventListener("click", () => {
+    const type = box.dataset.type;
+
+    if (type === "past")   return openIssueModal("Past Issued Books", PAST_ISSUES);
+    if (type === "active") return openIssueModal("Active Issues", ACTIVE_ISSUES);
+    if (type === "pending") return openIssueModal("Pending Returns", RETURN_ISSUES);
+  });
+});
+
+document.getElementById("modalClose").addEventListener("click", () => {
+  document.getElementById("issueModal").style.display = "none";
+});
+
+</script>
+
+
+<script src="{% static 'scripts.js' %}"></script>
+
+
+
+</body>
+</html>

@@ -1,0 +1,157 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Search Books</title>
+  <link rel="stylesheet" href="{% static 'styles.css' %}">
+
+<style>
+  .grid-books {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 22px;
+    margin-top: 25px;
+  }
+
+  .book-card {
+    text-align: center;
+    border-radius: 8px;
+    padding: 10px;
+    transition: 0.2s;
+    background: white;
+    border: 1px solid #eee;
+    cursor:pointer;
+  }
+  .book-card:hover {
+    transform: scale(1.03);
+    box-shadow: 0 5px 18px rgba(0,0,0,0.15);
+  }
+  .book-card img {
+    width: 100%;
+    height: 230px;
+    object-fit: cover;
+    border-radius: 8px;
+  }
+  .book-card .title {
+    margin-top: 8px;
+    font-weight: 700;
+    font-size: 14px;
+  }
+
+  /* --- MODAL ---- */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    backdrop-filter: blur(6px);
+    background: rgba(0,0,0,0.25);
+    justify-content: center;
+    align-items: center;
+    z-index: 999;
+  }
+  .modal-box {
+    background: #fff;
+    padding: 22px;
+    width: 380px;
+    max-height: 90vh;
+    border-radius: 14px;
+    box-shadow: 0 0 30px rgba(0,0,0,0.3);
+    overflow-y: auto;
+    animation: popIn 0.25s ease;
+  }
+  .modal-close {
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    float: right;
+  }
+  .modal-cover {
+    width: 230px;
+    height: 300px;
+    display: block;
+    margin: 8px auto;
+    object-fit: cover;
+    border-radius: 10px;
+  }
+  .modal-actions {
+    margin-top: 18px;
+    display: flex;
+    justify-content: space-between;
+  }
+  .btn.gold {
+    background: goldenrod;
+    color: white;
+  }
+  @keyframes popIn {
+    from { transform: scale(0.8); opacity:0; }
+    to   { transform: scale(1); opacity:1; }
+  }
+</style>
+</head>
+
+<body>
+
+{% include 'partials/_header.html' %}
+
+
+<div class="container" style="margin-top:20px;">
+  <h2>Search & Filter Books</h2>
+
+  <input id="searchQuery" placeholder="Search by title or author..." />
+
+  <div style="margin-top:12px;">
+    <select id="categoryFilter">
+      <option value="">All Categories</option>
+      {% for c in categories %}<option>{{ c }}</option>{% endfor %}
+    </select>
+
+    <select id="authorFilter">
+      <option value="">All Authors</option>
+      {% for a in authors %}<option>{{ a }}</option>{% endfor %}
+    </select>
+
+    <select id="languageFilter">
+      <option value="">All Languages</option>
+      {% for l in languages %}<option>{{ l }}</option>{% endfor %}
+    </select>
+  </div>
+
+  <div id="bookResults" class="grid-books"></div>
+</div>
+
+<!-- FULLSCREEN MODAL -->
+<div id="bookModal" class="modal-overlay">
+  <div class="modal-box">
+    <span id="modalClose" class="modal-close">&times;</span>
+
+    <img id="modalCover" class="modal-cover" />
+
+    <h2 id="modalTitle"></h2>
+    <p><strong>Author:</strong> <span id="modalAuthor"></span></p>
+    <p><strong>Category:</strong> <span id="modalCategory"></span></p>
+    <p><strong>Language:</strong> <span id="modalLang"></span></p>
+    <p><strong>Status:</strong> <span id="modalStatus"></span></p>
+
+    <div class="modal-actions">
+      <button id="modalFavBtn" class="btn">❤ Add to Favorite</button>
+      <button id="modalReserveBtn" class="btn gold">Reserve</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  let DJANGO_BOOKS = [];
+
+  try {
+    DJANGO_BOOKS = JSON.parse('{{ books_json|escapejs }}');
+  } catch(e){
+    console.error("JSON FAILED", e);
+  }
+</script>
+
+<script src="{% static 'scripts.js' %}"></script>
+</body>
+</html>

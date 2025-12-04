@@ -1,0 +1,85 @@
+{% load static %}
+<!doctype html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>My Complaints</title>
+  <link rel="stylesheet" href="{% static 'styles.css' %}">
+</head>
+
+<body>
+
+{% include "partials/_header.html" %}
+
+<main class="container" style="margin-top:25px">
+  <div class="card" style="max-width:850px;margin:0 auto">
+    
+    <h2>My Complaints</h2>
+    <p class="small-muted">Track all complaints you've submitted.</p>
+
+    <div style="margin:10px 0;">
+      <a href="{% url 'complaint' %}" class="btn" style="padding:6px 14px">
+        + New Complaint
+      </a>
+    </div>
+
+    {% if complaints %}
+    <table class="styled-table" style="margin-top:15px;width:100%">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Type</th>
+          <th>Details</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for c in complaints %}
+        <tr>
+          <td>{{ c.created_at|date:"d M Y, h:i A" }}</td>
+          <td>
+            {% if c.type == "Other" %}
+              {{ c.other_type }}
+            {% else %}
+              {{ c.type }}
+            {% endif %}
+          </td>
+          <td>{{ c.details }}</td>
+          <td>
+            <strong>
+            {% if c.status == "Open" %}
+              <span style="color:orange">{{ c.status }}</span>
+            {% elif c.status == "In-Progress" %}
+              <span style="color:blue">{{ c.status }}</span>
+            {% elif c.status == "Resolved" %}
+              <span style="color:green">{{ c.status }}</span>
+            {% elif c.status == "Rejected" %}
+              <span style="color:red">{{ c.status }}</span>
+            {% endif %}
+            </strong>
+          </td>
+          <td>
+            <form 
+              method="POST" 
+              action="{% url 'delete_complaint' c.id %}"
+              onsubmit="return confirm('Delete this complaint?')">
+              {% csrf_token %}
+              <button class="btn small" style="background:red;color:white;border:none">
+                Delete
+              </button>
+            </form>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+
+    {% else %}
+      <p style="margin-top:10px;">No complaints registered yet.</p>
+    {% endif %}
+  </div>
+</main>
+
+</body>
+</html>

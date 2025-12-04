@@ -1,0 +1,58 @@
+{% load static %}
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Profile • CHRIST University Library</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <link rel="stylesheet" href="{% static 'styles.css' %}">
+</head>
+<body>
+
+  {% include 'partials/_header.html' %}
+
+
+  <main class="container">
+    <div class="card" style="max-width:800px;margin:28px auto">
+      <h2>Edit Account</h2>
+      <p class="small-muted">Update phone, email and password (email must be @christuniversity.in).</p>
+
+      <form method="POST" action="{% url 'profile' %}" style="margin-top:12px">
+        {% csrf_token %}
+
+        <div class="form-row">
+          <label for="profileName">Full name</label>
+          <input id="profileName" name="name" value="{{ full_name }}" />
+        </div>
+
+        <div class="form-row">
+          <label for="profileEmail">Email</label>
+          <input id="profileEmail" name="email" type="email" value="{{ lib_user.user.email }}" />
+        </div>
+
+        <div class="form-row">
+          <label for="profilePhone">Phone</label>
+          <input id="profilePhone" name="phone" type="text" value="{{ lib_user.phone }}" />
+        </div>
+
+        <div class="form-row">
+          <label for="profilePassword">Password</label>
+          <input id="profilePassword" name="password" type="password" placeholder="Leave blank to keep current" />
+        </div>
+
+        {% if error %}
+          <p style="color:red">{{ error }}</p>
+        {% endif %}
+
+        <div style="display:flex;gap:12px">
+          <button class="btn" type="submit">Save changes</button>
+          <a href="{% url 'dashboard' %}" class="small-muted" style="align-self:center">Cancel</a>
+        </div>
+      </form>
+
+    </div>
+  </main>
+
+  <script src="{% static 'scripts.js' %}"></script>
+</body>
+</html>
